@@ -34,6 +34,14 @@ A lightweight, standalone email sending microservice designed to be deployed on 
 
 **Endpoint:** `POST /send`
 
+**Authentication:** Required via `x-api-key` header
+
+**Headers:**
+```
+Content-Type: application/json
+x-api-key: your-api-key-here
+```
+
 **Request Body:**
 ```json
 {
@@ -82,6 +90,21 @@ A lightweight, standalone email sending microservice designed to be deployed on 
 }
 ```
 
+**Authentication Error (401):**
+```json
+{
+  "success": false,
+  "message": "API key required"
+}
+```
+or
+```json
+{
+  "success": false,
+  "message": "Invalid API key"
+}
+```
+
 ## Environment Variables
 
 Create a `.env` file based on `.env.example`:
@@ -90,6 +113,9 @@ Create a `.env` file based on `.env.example`:
 # Server Configuration
 PORT=3001
 NODE_ENV=production
+
+# API Security
+API_KEY=your-secret-api-key-here
 
 # SMTP Configuration
 SMTP_HOST=smtp.gmail.com
@@ -256,6 +282,9 @@ const EMAIL_SERVICE_URL = process.env.EMAIL_SERVICE_URL || 'http://localhost:300
 async function sendEmailViaService(emailData) {
   try {
     const response = await axios.post(`${EMAIL_SERVICE_URL}/send`, emailData, {
+      headers: {
+        'x-api-key': process.env.EMAIL_SERVICE_API_KEY
+      },
       timeout: 35000 // 35 second timeout
     });
 
@@ -298,6 +327,7 @@ module.exports = { sendEmailViaService, sendOtpEmail };
 ```bash
 curl -X POST http://localhost:3001/send \
   -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
   -d '{
     "to": "recipient@example.com",
     "subject": "Test Email",
@@ -308,6 +338,9 @@ curl -X POST http://localhost:3001/send \
 ### Test with Postman:
 - Method: POST
 - URL: `http://your-aws-ip:3001/send`
+- Headers:
+  - `Content-Type`: `application/json`
+  - `x-api-key`: `your-api-key-here`
 - Body (JSON):
 ```json
 {
@@ -336,9 +369,11 @@ docker stats email-service
 
 - 🔒 Never commit `.env` file
 - 🔐 Use app-specific passwords for Gmail
+- 🔑 API key authentication is required for `/send` endpoint
 - 🌐 Configure security groups to restrict access
-- 🔑 Consider API key authentication for production
+- 🔐 Use strong, randomly generated API keys in production
 - 📊 Monitor rate limits from your SMTP provider
+- 🛡️ Keep your API key secret and rotate it periodically
 
 ## Troubleshooting
 

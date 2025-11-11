@@ -1,0 +1,28 @@
+{
+  "name": "email-service",
+  "version": "1.0.0",
+  "description": "Generic SMTP Email Sending Microservice for AWS",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "email",
+    "smtp",
+    "microservice",
+    "aws"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "nodemailer": "^6.10.1",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

@@ -31,6 +31,32 @@ app.get('/health', (req, res) => {
   });
 });
 
+// API Key authentication middleware for /send endpoint
+app.use('/send', (req, res, next) => {
+  const apiKey = req.headers['x-api-key'];
+
+  // Check if API key is provided
+  if (!apiKey) {
+    console.warn('⚠️  Request without API key');
+    return res.status(401).json({
+      success: false,
+      message: 'API key required'
+    });
+  }
+
+  // Validate API key
+  if (apiKey !== process.env.API_KEY) {
+    console.warn('⚠️  Invalid API key attempt');
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid API key'
+    });
+  }
+
+  // API key is valid, proceed
+  next();
+});
+
 // Email routes
 const emailController = require('./controllers/email.controller');
 app.post('/send', emailController.sendEmail);
